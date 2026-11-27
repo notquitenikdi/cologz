@@ -16,15 +16,22 @@ pub const Color = @import("colors.zig").Color;
 
 /// Runtime log level filter. Change this to control verbosity.
 /// Defaults to `std.log.default_level`.
-pub var runtime_log_level: std.log.Level = std.log.default_level;
+pub var runtime_log_level = std.log.default_level;
 
 /// Creates a stderr logger for the specified module.
 /// Uses a 512 byte buffer for printing.
 ///
 /// - `scope`: an enum literal tag identifying the module (e.g., `.mymodule`)
 /// - `module_color`: `u24` hex color (e.g., `0xFF5733`) or a `cologz.Color` (e.g., `cologz.Color.orange`)
-pub fn Module(comptime scope: @EnumLiteral(), comptime module_color: anytype) type {
-    return ModuleWithBuffer(scope, module_color, 512);
+pub fn Module(
+    comptime scope: @EnumLiteral(),
+    comptime module_color: anytype,
+) type {
+    return ModuleWithBuffer(
+        scope,
+        module_color,
+        512,
+    );
 }
 
 /// Creates a stderr logger for the specified module.
@@ -32,7 +39,11 @@ pub fn Module(comptime scope: @EnumLiteral(), comptime module_color: anytype) ty
 /// - `scope`: an enum literal tag identifying the module (e.g., `.mymodule`)
 /// - `module_color`: `u24` hex color (e.g., `0xFF5733`) or a `cologz.Color` (e.g., `cologz.Color.orange`)
 /// - `buffer_size`: buffer size
-pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: anytype, comptime buffer_size: usize) type {
+pub fn ModuleWithBuffer(
+    comptime scope: @EnumLiteral(),
+    comptime module_color: anytype,
+    comptime buffer_size: usize,
+) type {
     const module_hex_color = switch (@TypeOf(module_color)) {
         u24, comptime_int => module_color,
         Color => module_color.value(),
@@ -42,7 +53,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
     return struct {
         pub const scope_tag = scope;
 
-        pub fn err(comptime fmt: []const u8, args: anytype) void {
+        pub fn err(
+            comptime fmt: []const u8,
+            args: anytype,
+        ) void {
             logWithMeta(
                 buffer_size,
                 .err,
@@ -55,7 +69,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
             );
         }
 
-        pub fn warn(comptime fmt: []const u8, args: anytype) void {
+        pub fn warn(
+            comptime fmt: []const u8,
+            args: anytype,
+        ) void {
             logWithMeta(
                 buffer_size,
                 .warn,
@@ -68,7 +85,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
             );
         }
 
-        pub fn info(comptime fmt: []const u8, args: anytype) void {
+        pub fn info(
+            comptime fmt: []const u8,
+            args: anytype,
+        ) void {
             logWithMeta(
                 buffer_size,
                 .info,
@@ -81,7 +101,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
             );
         }
 
-        pub fn debug(comptime fmt: []const u8, args: anytype) void {
+        pub fn debug(
+            comptime fmt: []const u8,
+            args: anytype,
+        ) void {
             logWithMeta(
                 buffer_size,
                 .debug,
@@ -98,7 +121,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
         ///
         /// - `function_scope`: enum literal for the function name (e.g., `.handleRequest`)
         /// - `function_color`: `u24` hex color or `cologz.Color`
-        pub fn function(comptime function_scope: @EnumLiteral(), comptime function_color: anytype) type {
+        pub fn function(
+            comptime function_scope: @EnumLiteral(),
+            comptime function_color: anytype,
+        ) type {
             const function_hex_color = switch (@TypeOf(function_color)) {
                 u24, comptime_int => function_color,
                 Color => function_color.value(),
@@ -106,7 +132,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
             };
 
             return struct {
-                pub fn err(comptime fmt: []const u8, args: anytype) void {
+                pub fn err(
+                    comptime fmt: []const u8,
+                    args: anytype,
+                ) void {
                     logWithMeta(
                         buffer_size,
                         .err,
@@ -119,7 +148,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
                     );
                 }
 
-                pub fn warn(comptime fmt: []const u8, args: anytype) void {
+                pub fn warn(
+                    comptime fmt: []const u8,
+                    args: anytype,
+                ) void {
                     logWithMeta(
                         buffer_size,
                         .warn,
@@ -132,7 +164,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
                     );
                 }
 
-                pub fn info(comptime fmt: []const u8, args: anytype) void {
+                pub fn info(
+                    comptime fmt: []const u8,
+                    args: anytype,
+                ) void {
                     logWithMeta(
                         buffer_size,
                         .info,
@@ -145,7 +180,10 @@ pub fn ModuleWithBuffer(comptime scope: @EnumLiteral(), comptime module_color: a
                     );
                 }
 
-                pub fn debug(comptime fmt: []const u8, args: anytype) void {
+                pub fn debug(
+                    comptime fmt: []const u8,
+                    args: anytype,
+                ) void {
                     logWithMeta(
                         buffer_size,
                         .debug,
@@ -220,7 +258,7 @@ fn logWithMeta(
     comptime fmt: []const u8,
     args: anytype,
 ) void {
-    if (@intFromEnum(level) > @intFromEnum(runtime_log_level)) return;
+    if (@backingInt(level) > @backingInt(runtime_log_level)) return;
 
     const level_str = levelString(level);
     const scope_str = @tagName(scope);
@@ -230,10 +268,13 @@ fn logWithMeta(
     const reset_flag = "\x1b[0m";
 
     var buffer: [buffer_size]u8 = undefined;
-    var stderr = std.debug.lockStderr(&buffer);
+    const stderr = std.debug.lockStderr(&buffer);
     defer std.debug.unlockStderr();
 
-    stderr.file_writer.interface.print(
+    var stderr_writer = stderr.file_writer;
+    const writer = &stderr_writer.interface;
+
+    writer.print(
         "{s}{s}{s}: {s}({s}){s}",
         .{ level_col, level_str, reset_flag, module_col, scope_str, reset_flag },
     ) catch return;
@@ -243,13 +284,16 @@ fn logWithMeta(
         const function_col =
             if (function_color) |col_code| hexToAnsi(col_code) else "\x1b[37m";
 
-        stderr.file_writer.interface.print(
+        writer.print(
             " -> {s}{{{s}}}{s}",
             .{ function_col, function_str, reset_flag },
         ) catch return;
     }
 
-    stderr.file_writer.interface.print(": " ++ fmt ++ "{s}\n", args ++ .{reset_flag}) catch return;
+    writer.print(
+        ": " ++ fmt ++ "{s}\n",
+        args ++ .{reset_flag},
+    ) catch return;
 }
 
 test "module creation with u24 color" {
@@ -343,6 +387,6 @@ test "logger handles empty messages" {
 
 test "logger handles long messages" {
     const logger = Module(.test_module, Color.cyan);
-    const long_msg = "a" ** 200;
-    logger.debug(long_msg, .{});
+    const long_msg: [200]u8 = @splat('a');
+    logger.debug(&long_msg, .{});
 }

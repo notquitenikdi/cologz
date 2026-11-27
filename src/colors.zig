@@ -11,6 +11,6 @@ pub const Color = enum(u24) {
     gray = 0x808080,
 
     pub fn value(self: Color) u24 {
-        return @intFromEnum(self);
+        return @backingInt(self);
     }
 };
